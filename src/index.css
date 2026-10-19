@@ -5,42 +5,41 @@
   --font-sans: "Satoshi", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-ink: #0e1017;
-  --color-ink-soft: #161925;
-  --color-ink-panel: #1b1f2e;
-  --color-cream: #f5efe0;
-  --color-cream-muted: #c2bba8;
-  --color-flames: #ff4d3d;
-  --color-flames-gold: #f5b700;
-  --color-genes: #16e09b;
-  --color-genes-cyan: #38d9f5;
+  --color-paper: #f3eee3;
+  --color-paper-tint: #eae3d2;
+  --color-paper-bright: #faf7f0;
+  --color-ink: #151412;
+  --color-ink-muted: #575248;
+  --color-flames: #c6281e;
+  --color-flames-tint: #f8e4e1;
+  --color-genes: #0d6b4b;
+  --color-genes-tint: #dfeee7;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out-quart: cubic-bezier(0.77, 0, 0.175, 1);
-  --mode-accent: #ff4d3d;
-  --mode-secondary: #f5b700;
+  --spot-ink: #c6281e;
+  --spot-tint: #f8e4e1;
 }
 
 [data-mode="genes"] {
-  --mode-accent: #16e09b;
-  --mode-secondary: #38d9f5;
+  --spot-ink: #0d6b4b;
+  --spot-tint: #dfeee7;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: #0e1017;
-  color: #f5efe0;
+  background-color: #f3eee3;
+  color: #151412;
   font-family: var(--font-sans);
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #0e1017;
-  color: #f5efe0;
+  background-color: #f3eee3;
+  color: #151412;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -53,115 +52,106 @@ h4,
   font-family: var(--font-display);
 }
 
-/* Tactile risograph / dither paper surfaces */
-.riso-card {
-  background-color: rgba(22, 25, 37, 0.92);
-  border: 1.5px solid rgba(245, 239, 224, 0.22);
-  box-shadow: 4px 4px 0 rgba(245, 239, 224, 0.14);
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.riso-card-flames {
-  background-color: rgba(27, 22, 30, 0.94);
-  border: 1.5px solid rgba(255, 77, 61, 0.45);
-  box-shadow: 5px 5px 0 rgba(255, 77, 61, 0.28);
+/* Tactile risograph newsprint + Cattleya ruled paper patterns */
+.paper-grain {
+  background-color: #f3eee3;
+  background-image: radial-gradient(rgba(21, 20, 18, 0.08) 0.75px, transparent 0.75px);
+  background-size: 5px 5px;
 }
 
-.riso-card-genes {
-  background-color: rgba(16, 28, 30, 0.94);
-  border: 1.5px solid rgba(22, 224, 155, 0.45);
-  box-shadow: 5px 5px 0 rgba(22, 224, 155, 0.26);
-}
-
-/* Procedural CSS ordered Bayer / halftone / banig textures */
-.dither-dots {
-  background-image: radial-gradient(rgba(245, 239, 224, 0.14) 1px, transparent 1px);
-  background-size: 6px 6px;
-}
-
-.dither-banig {
-  background-image:
-    repeating-linear-gradient(
-      45deg,
-      rgba(245, 239, 224, 0.08) 0px,
-      rgba(245, 239, 224, 0.08) 2px,
-      transparent 2px,
-      transparent 6px
-    ),
-    repeating-linear-gradient(
-      -45deg,
-      rgba(245, 183, 0, 0.08) 0px,
-      rgba(245, 183, 0, 0.08) 2px,
-      transparent 2px,
-      transparent 6px
-    );
-}
-
-.dither-checker {
-  background-image:
-    linear-gradient(45deg, rgba(245, 239, 224, 0.07) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(245, 239, 224, 0.07) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(245, 239, 224, 0.07) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(245, 239, 224, 0.07) 75%);
-  background-size: 8px 8px;
-  background-position: 0 0, 0 4px, 4px -4px, -4px 0;
-}
-
-.dither-scanlines {
+.cattleya-ruled {
+  background-color: #faf7f0;
   background-image: repeating-linear-gradient(
-    0deg,
-    rgba(22, 224, 155, 0.07) 0px,
-    rgba(22, 224, 155, 0.07) 1px,
-    transparent 1px,
-    transparent 4px
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    rgba(21, 20, 18, 0.08) 31px,
+    rgba(21, 20, 18, 0.08) 32px
   );
 }
 
-/* Emil-grade tactile interaction primitives */
+.microfiche-grid {
+  background-color: #faf7f0;
+  background-image:
+    linear-gradient(to right, rgba(13, 107, 75, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(13, 107, 75, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.dither-hatch {
+  background-image:
+    linear-gradient(45deg, rgba(21, 20, 18, 0.1) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(21, 20, 18, 0.1) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(21, 20, 18, 0.1) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(21, 20, 18, 0.1) 75%);
+  background-size: 6px 6px;
+  background-position: 0 0, 0 3px, 3px -3px, -3px 0;
+}
+
+/* Perforated ticket top/bottom accent */
+.ticket-perf {
+  border-top: 2px dashed rgba(21, 20, 18, 0.35);
+}
+
+/* Hard risograph print press button */
+.print-btn {
+  cursor: pointer;
+  border: 1.5px solid #151412;
+  box-shadow: 3px 3px 0 #151412;
+  transition:
+    transform 150ms var(--ease-out-quint),
+    box-shadow 150ms var(--ease-out-quint),
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .print-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 #151412;
+  }
+}
+
+.print-btn:active:not(:disabled) {
+  transform: translate(2px, 2px) scale(0.98);
+  box-shadow: 1px 1px 0 #151412;
+}
+
+/* Subtle tactile control */
 .pressable {
   cursor: pointer;
   transition:
-    transform 160ms var(--ease-out-quint),
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease,
-    box-shadow 180ms var(--ease-out-quint);
+    transform 150ms var(--ease-out-quint),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
 }
 
 .pressable:active:not(:disabled) {
   transform: scale(0.97);
 }
 
-.hover-lift {
-  transition:
-    transform 240ms var(--ease-out-quint),
-    border-color 200ms ease,
-    box-shadow 240ms var(--ease-out-quint);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hover-lift:hover {
-    transform: translateY(-2px);
-  }
-}
-
-.panel-enter {
+.sheet-enter {
   opacity: 1;
-  transform: scale(1) translateY(0);
+  transform: translateY(0) scale(1);
   transition:
-    opacity 220ms var(--ease-out-quint),
-    transform 220ms var(--ease-out-quint);
+    opacity 200ms var(--ease-out-quint),
+    transform 200ms var(--ease-out-quint);
 }
 
 @starting-style {
-  .panel-enter {
+  .sheet-enter {
     opacity: 0;
-    transform: scale(0.97) translateY(6px);
+    transform: translateY(4px) scale(0.98);
   }
 }
 
-/* Accessible focus outlines */
 :focus-visible {
-  outline: 2px solid var(--mode-secondary);
+  outline: 2px solid var(--spot-ink);
   outline-offset: 2px;
 }
 
@@ -170,10 +160,10 @@ h4,
     scroll-behavior: auto;
   }
 
+  .print-btn,
   .pressable,
-  .hover-lift,
-  .panel-enter {
-    transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  .sheet-enter {
+    transition: opacity 120ms ease, background-color 120ms ease, border-color 120ms ease, color 120ms ease;
     transform: none !important;
   }
 }
