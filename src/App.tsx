@@ -1,20 +1,17 @@
 import { useCallback, useState } from 'react';
-import { BentoShowcase } from './components/BentoShowcase';
-import { DitherBackdrop, type AppMode } from './components/DitherBackdrop';
-import { FlamesAccordion } from './components/FlamesAccordion';
-import { Footer } from './components/Footer';
-import { Hero } from './components/Hero';
+import { Colophon } from './components/Colophon';
+import type { AppMode, DitherMatrix } from './components/DitherPlate';
+import { Masthead } from './components/Masthead';
 import { ModeWorkbench } from './components/ModeWorkbench';
-import { Navbar } from './components/Navbar';
-import { PinnedCodeStory } from './components/PinnedCodeStory';
-import { SlumbookCarousel } from './components/SlumbookCarousel';
+import { ReferenceDrawer } from './components/ReferenceDrawer';
 import type { TestCaseEntry } from './components/TestCaseLog';
 import type { FlamesResult } from './lib/flames';
 import type { GenesResult } from './lib/genes';
 
 export default function App() {
   const [mode, setMode] = useState<AppMode>('flames');
-  const [ditherEnabled, setDitherEnabled] = useState<boolean>(true);
+  const [matrix, setMatrix] = useState<DitherMatrix>('bayer4');
+  const [referenceOpen, setReferenceOpen] = useState<boolean>(false);
   const [history, setHistory] = useState<TestCaseEntry[]>([]);
 
   const handleRecordFlames = useCallback((result: FlamesResult) => {
@@ -32,41 +29,32 @@ export default function App() {
   return (
     <div
       data-mode={mode}
-      className="relative min-h-screen w-full max-w-full bg-[#0E1017] text-[#F5EFE0] selection:bg-[#F5B700] selection:text-[#0E1017]"
+      className="paper-grain flex min-h-[100dvh] w-full max-w-full flex-col text-[#151412] selection:bg-[#151412] selection:text-[#FAF7F0]"
     >
-      <DitherBackdrop mode={mode} enabled={ditherEnabled} />
+      <Masthead
+        mode={mode}
+        matrix={matrix}
+        onChangeMatrix={setMatrix}
+        onToggleReference={() => setReferenceOpen((open) => !open)}
+        referenceOpen={referenceOpen}
+      />
 
-      <div className="relative z-10 flex min-h-screen flex-col">
-        <Navbar
+      <ReferenceDrawer open={referenceOpen} onClose={() => setReferenceOpen(false)} />
+
+      <main className="w-full max-w-full flex-1 overflow-x-hidden">
+        <ModeWorkbench
           mode={mode}
-          ditherEnabled={ditherEnabled}
+          matrix={matrix}
           onSelectMode={setMode}
-          onToggleDither={() => setDitherEnabled((prev) => !prev)}
+          onChangeMatrix={setMatrix}
+          history={history}
+          onRecordFlames={handleRecordFlames}
+          onRecordGenes={handleRecordGenes}
+          onClearHistory={handleClearHistory}
         />
+      </main>
 
-        <main className="w-full max-w-full flex-1 overflow-x-hidden">
-          <Hero activeMode={mode} onChooseMode={setMode} />
-
-          <ModeWorkbench
-            mode={mode}
-            onSelectMode={setMode}
-            history={history}
-            onRecordFlames={handleRecordFlames}
-            onRecordGenes={handleRecordGenes}
-            onClearHistory={handleClearHistory}
-          />
-
-          <BentoShowcase />
-
-          <FlamesAccordion />
-
-          <PinnedCodeStory />
-
-          <SlumbookCarousel />
-        </main>
-
-        <Footer onLaunchMode={setMode} />
-      </div>
+      <Colophon />
     </div>
   );
 }
