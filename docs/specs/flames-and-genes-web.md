@@ -40,13 +40,13 @@ All commits stay atomic (G1), use Conventional Commits (G2), and run after green
 
 ## Tasks
 
-- [ ] **T1 (Oct 18):** Scaffold Vite + React + TypeScript + Tailwind CSS v4 + ESLint + Vitest configuration, `.gitignore`, and base scripts (`dev`, `build`, `lint`, `typecheck`, `test`).
-- [ ] **T2 (Oct 19):** Implement pure FLAMES engine (`src/lib/flames.ts`) and exhaustive Vitest parity suite (`src/lib/flames.test.ts`) verified against `Main.c`.
-- [ ] **T3 (Oct 19):** Implement pure Genes substring engine (`src/lib/genes.ts`) and exhaustive Vitest parity suite (`src/lib/genes.test.ts`) verified against `Main.c`.
-- [ ] **T4 (Oct 20):** Establish Filipino dither design tokens, `Cabinet Grotesk` / `Satoshi` / `JetBrains Mono` typography, Bayer ordered dither SVG/Canvas layer, and Emil motion utilities (`src/index.css`, `src/components/DitherBackdrop.tsx`).
-- [ ] **T5 (Oct 21):** Build floating Navigation Bar and Cinematic Center Hero with inline dithered micro-visual and dual mode CTAs (`src/components/Navbar.tsx`, `src/components/Hero.tsx`).
-- [ ] **T6 (Oct 22):** Build explicit Mode Chooser (`clip-path` active tab transition) and FLAMES Slumbook Destiny Press workbench (`src/components/ModeWorkbench.tsx`, `src/components/FlamesPanel.tsx`) with interactive shared-letter cancellation board, 3-part verdicts, presets, and copyable Slumbook receipt.
-- [ ] **T7 (Oct 23):** Build Genes Dithered Bio-Specimen Scanner workbench (`src/components/GenesPanel.tsx`) with interactive overlapping sequence tape, clickable 0-based index pills, presets, and shared multi-test-case Session Log (`src/components/TestCaseLog.tsx`).
-- [ ] **T8 (Oct 24):** Build gapless 4-card `grid-flow-dense` Bento Grid (`src/components/BentoShowcase.tsx`) and 6-slice F-L-A-M-E-S Horizontal Accordion (`src/components/FlamesAccordion.tsx`).
-- [ ] **T9 (Oct 24):** Build GSAP Scroll-Pinned + Card-Stacking `Main.c` Story section (`src/components/PinnedCodeStory.tsx`) with `gsap.matchMedia()` reduced-motion fallback, plus Slumbook Notes Carousel (`src/components/SlumbookCarousel.tsx`) and Action Footer (`src/components/Footer.tsx`).
-- [ ] **T10 (Oct 25):** Wire full `App.tsx`, add React component/integration tests (`src/App.test.tsx`), update `README.md` and local `AGENTS.md` verified commands, run all checks, and execute W5 independent fresh-eyes review.
+- [x] **T1 (Oct 18):** Scaffold Vite + React + TypeScript + Tailwind CSS v4 + ESLint + Vitest configuration, `.gitignore`, and base scripts (`dev`, `build`, `lint`, `typecheck`, `test`).
+- [x] **T2 (Oct 19):** Implement pure FLAMES engine (`src/lib/flames.ts`) and exhaustive Vitest parity suite (`src/lib/flames.test.ts`) verified against `Main.c`.
+- [x] **T3 (Oct 19):** Implement pure Genes substring engine (`src/lib/genes.ts`) and exhaustive Vitest parity suite (`src/lib/genes.test.ts`) verified against `Main.c`.
+- [x] **T4 (Oct 20):** Establish Filipino dither design tokens, `Cabinet Grotesk` / `Satoshi` / `JetBrains Mono` typography, Bayer ordered dither SVG/Canvas layer, and Emil motion utilities (`src/index.css`, `src/components/DitherBackdrop.tsx`).
+- [x] **T5 (Oct 21):** Build floating Navigation Bar and Cinematic Center Hero with inline dithered micro-visual and dual mode CTAs (`src/components/Navbar.tsx`, `src/components/Hero.tsx`).
+- [x] **T6 (Oct 22):** Build explicit Mode Chooser (`clip-path` active tab transition) and FLAMES Slumbook Destiny Press workbench (`src/components/ModeWorkbench.tsx`, `src/components/FlamesPanel.tsx`) with interactive shared-letter cancellation board, 3-part verdicts, presets, and copyable Slumbook receipt.
+- [x] **T7 (Oct 23):** Build Genes Dithered Bio-Specimen Scanner workbench (`src/components/GenesPanel.tsx`) with interactive overlapping sequence tape, clickable 0-based index pills, presets, and shared multi-test-case Session Log (`src/components/TestCaseLog.tsx`).
+- [x] **T8 (Oct 24):** Build gapless 4-card `grid-flow-dense` Bento Grid (`src/components/BentoShowcase.tsx`) and 6-slice F-L-A-M-E-S Horizontal Accordion (`src/components/FlamesAccordion.tsx`).
+- [x] **T9 (Oct 24):** Build GSAP Scroll-Pinned + Card-Stacking `Main.c` Story section (`src/components/PinnedCodeStory.tsx`) with `gsap.matchMedia()` reduced-motion fallback, plus Slumbook Notes Carousel (`src/components/SlumbookCarousel.tsx`) and Action Footer (`src/components/Footer.tsx`).
+- [x] **T10 (Oct 25):** Wire full `App.tsx`, add React component/integration tests (`src/App.test.tsx`), update `README.md` and local `AGENTS.md` verified commands, run all checks, and execute W5 independent fresh-eyes review.
