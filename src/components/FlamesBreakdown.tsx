@@ -6,7 +6,7 @@ interface FlamesBreakdownProps {
 
 const WHEEL_KEYS = [1, 2, 3, 4, 5, 6] as const;
 
-function TokenRow({
+function StampRow({
   label,
   count,
   tokens,
@@ -16,12 +16,10 @@ function TokenRow({
   readonly tokens: readonly FlamesCharToken[];
 }) {
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-xs font-semibold tracking-wider text-[#C2BBA8] uppercase">
-          {label}
-        </span>
-        <span className="rounded-md border border-[#FF4D3D]/45 bg-[#FF4D3D]/15 px-2 py-0.5 font-mono text-xs font-bold text-[#FF8C80]">
+        <span className="font-mono text-xs font-bold text-[#151412]">{label}</span>
+        <span className="tabular-nums rounded-[2px] border border-[#C6281E] bg-[#F8E4E1] px-2 py-0.5 font-mono text-[11px] font-bold text-[#C6281E]">
           {count} matched (&amp;)
         </span>
       </div>
@@ -34,7 +32,7 @@ function TokenRow({
                 key={`${label}-space-${idx}`}
                 role="listitem"
                 aria-label="space"
-                className="inline-flex h-10 w-4 items-center justify-center font-mono text-xs text-[#C2BBA8]/40"
+                className="inline-flex h-9 w-3.5 items-center justify-center font-mono text-xs text-[#575248]/50"
               >
                 &middot;
               </span>
@@ -47,15 +45,15 @@ function TokenRow({
               role="listitem"
               className={
                 token.matched
-                  ? 'dither-banig relative inline-flex h-10 min-w-9 items-center justify-center rounded-lg border-2 border-[#FF4D3D] bg-[#FF4D3D]/22 px-2 font-mono text-sm font-bold text-[#F5EFE0] shadow-[2px_2px_0_rgba(245,183,0,0.45)]'
-                  : 'inline-flex h-10 min-w-9 items-center justify-center rounded-lg border border-[#F5EFE0]/15 bg-[#12141E] px-2 font-mono text-sm font-medium text-[#C2BBA8]/75'
+                  ? 'dither-hatch relative inline-flex h-9 min-w-8 items-center justify-center rounded-[2px] border-[1.5px] border-[#C6281E] bg-[#F8E4E1] px-1.5 font-mono text-sm font-bold text-[#151412]'
+                  : 'inline-flex h-9 min-w-8 items-center justify-center rounded-[2px] border border-[#151412]/20 bg-[#FAF7F0] px-1.5 font-mono text-sm font-medium text-[#575248]'
               }
             >
               {token.char}
               {token.matched && (
                 <span
                   aria-hidden="true"
-                  className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#F5B700] font-mono text-[9px] font-black text-[#0E1017]"
+                  className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-[1px] bg-[#C6281E] font-mono text-[9px] font-black text-[#FAF7F0]"
                 >
                   &amp;
                 </span>
@@ -70,59 +68,40 @@ function TokenRow({
 
 export function FlamesBreakdown({ result }: FlamesBreakdownProps) {
   return (
-    <div className="space-y-6 rounded-2xl border border-[#F5EFE0]/18 bg-[#12141E]/90 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F5EFE0]/12 pb-3">
-        <div>
-          <h3 className="font-display text-lg font-bold text-[#F5EFE0]">
-            Shared-Letter Stamp Board
-          </h3>
-          <p className="text-xs text-[#C2BBA8]">
-            Spaces ignored, case-insensitive. Every shared letter is stamped &amp; just like Main.c.
-          </p>
-        </div>
-        <div className="rounded-lg border border-[#F5B700]/45 bg-[#F5B700]/12 px-3 py-1.5 font-mono text-xs font-bold text-[#F5B700]">
+    <div className="space-y-5 border-t border-[#151412]/20 pt-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="font-display text-base font-extrabold text-[#151412]">
+          Shared-letter cancellation
+        </h3>
+        <span className="tabular-nums font-mono text-xs font-bold text-[#575248]">
           {result.crushedFirst} + {result.crushedSecond} = {result.totalCrushed}
-        </div>
+        </span>
       </div>
 
       <div className="space-y-4">
-        <TokenRow
-          label={`First Name (${result.firstName})`}
+        <StampRow
+          label={`First (${result.firstName})`}
           count={result.crushedFirst}
           tokens={result.firstTokens}
         />
-        <TokenRow
-          label={`Second Name (${result.secondName})`}
+        <StampRow
+          label={`Second (${result.secondName})`}
           count={result.crushedSecond}
           tokens={result.secondTokens}
         />
       </div>
 
-      {result.sharedLetters.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="font-mono text-xs text-[#C2BBA8]">Shared alphabet:</span>
-          {result.sharedLetters.map((letter) => (
-            <span
-              key={letter}
-              className="rounded-md border border-[#F5EFE0]/20 bg-[#1B1F2E] px-2 py-0.5 font-mono text-xs font-bold text-[#F5B700] uppercase"
-            >
-              {letter}
-            </span>
-          ))}
-        </div>
-      )}
-
-      <div className="space-y-2 border-t border-[#F5EFE0]/12 pt-4">
-        <div className="flex items-center justify-between font-mono text-xs text-[#C2BBA8]">
-          <span>Modulo-6 Fate Track</span>
-          <span>
+      <div className="space-y-2 border-t border-[#151412]/15 pt-4">
+        <div className="flex items-center justify-between font-mono text-[11px] text-[#575248]">
+          <span>Modulo-6 fate track</span>
+          <span className="tabular-nums">
             {result.isZeroMatch
-              ? 'total = 0 (zero match)'
+              ? 'total = 0'
               : `${result.totalCrushed} % 6 -> ${result.combinedVerdict?.index} (${result.combinedVerdict?.label})`}
           </span>
         </div>
 
-        <div className="grid grid-cols-6 gap-2">
+        <div className="grid grid-cols-6 gap-1.5">
           {WHEEL_KEYS.map((slot) => {
             const outcome = FLAMES_OUTCOMES[slot];
             const isCombined = result.combinedVerdict?.index === slot;
@@ -131,14 +110,14 @@ export function FlamesBreakdown({ result }: FlamesBreakdownProps) {
                 key={outcome.letter}
                 className={
                   isCombined
-                    ? 'dither-banig flex flex-col items-center justify-center rounded-xl border-2 border-[#F5B700] bg-[#FF4D3D] py-2.5 text-[#0E1017] shadow-[3px_3px_0_#F5EFE0]'
-                    : 'flex flex-col items-center justify-center rounded-xl border border-[#F5EFE0]/15 bg-[#181B27] py-2.5 text-[#C2BBA8]'
+                    ? 'flex flex-col items-center justify-center rounded-[2px] border-[1.5px] border-[#151412] bg-[#C6281E] py-2 text-[#FAF7F0] shadow-[2px_2px_0_#151412]'
+                    : 'flex flex-col items-center justify-center rounded-[2px] border border-[#151412]/20 bg-[#F3EEE3] py-2 text-[#575248]'
                 }
               >
-                <span className="font-display text-xl font-black leading-none">
+                <span className="font-display text-lg font-black leading-none">
                   {outcome.letter}
                 </span>
-                <span className="mt-1 font-mono text-[10px] font-bold tracking-tight uppercase">
+                <span className="tabular-nums mt-0.5 font-mono text-[10px] font-bold">
                   {outcome.index}
                 </span>
               </div>

@@ -3,12 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import App from './App';
 
-describe('Flames & Genes web application', () => {
-  it('asks the user to choose between FLAMES and Genes and defaults to FLAMES', () => {
+describe('Flames & Genes risograph zine application', () => {
+  it('opens directly onto the explicit FLAMES or Genes chooser and defaults to FLAMES', () => {
     render(<App />);
 
     expect(
-      screen.getByRole('heading', { name: /do you want to run flames or genes\?/i }),
+      screen.getByRole('heading', { name: /pili ka: flames or genes\?/i }),
     ).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /1\. flames/i })).toHaveAttribute(
       'aria-selected',
@@ -20,33 +20,40 @@ describe('Flames & Genes web application', () => {
     );
   });
 
-  it('computes FLAMES verdicts matching Main.c and logs numbered test cases', async () => {
+  it('computes FLAMES verdicts matching Main.c and logs replayable test cases', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const panel = screen.getByRole('tabpanel');
-    const firstInput = within(panel).getByRole('textbox', { name: /^first name$/i });
-    const secondInput = within(panel).getByRole('textbox', { name: /^second name$/i });
+    const firstInput = screen.getByRole('textbox', { name: /^first name$/i });
+    const secondInput = screen.getByRole('textbox', { name: /^second name$/i });
 
     await user.clear(firstInput);
     await user.type(firstInput, 'Mina');
     await user.clear(secondInput);
     await user.type(secondInput, 'Niko');
-    await user.click(within(panel).getByRole('button', { name: /compute flames/i }));
+    await user.click(screen.getByRole('button', { name: /compute flames/i }));
 
-    expect(within(panel).getByText('Mina wants to be LOVERS with Niko.')).toBeInTheDocument();
-    expect(within(panel).getByText('Niko wants to be LOVERS with Mina.')).toBeInTheDocument();
+    const sheet = screen.getByRole('tabpanel');
+    expect(within(sheet).getByText('Mina wants to be LOVERS with Niko.')).toBeInTheDocument();
+    expect(within(sheet).getByText('Niko wants to be LOVERS with Mina.')).toBeInTheDocument();
     expect(
-      screen.getAllByText('They will end up as a MARRIED couple.').length,
-    ).toBeGreaterThanOrEqual(1);
+      within(sheet).getByText('They will end up as a MARRIED couple.'),
+    ).toBeInTheDocument();
     expect(screen.getByText('Test case 1')).toBeInTheDocument();
 
-    // Test zero-match preset
-    await user.click(within(panel).getByRole('button', { name: /zero spark/i }));
-    expect(
-      screen.getAllByText('They are not a thing. They will never be.').length,
-    ).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('Test case 2')).toBeInTheDocument();
+    // Switch to Genes, then click Test case 1 in the ledger to replay FLAMES
+    await user.click(screen.getByRole('tab', { name: /2\. genes/i }));
+    expect(screen.getByRole('tab', { name: /2\. genes/i })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+
+    await user.click(screen.getByRole('button', { name: /test case 1/i }));
+    expect(screen.getByRole('tab', { name: /1\. flames/i })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByRole('textbox', { name: /^first name$/i })).toHaveValue('Mina');
   });
 
   it('switches to Genes mode and highlights overlapping 0-based matches', async () => {
@@ -54,40 +61,40 @@ describe('Flames & Genes web application', () => {
     render(<App />);
 
     await user.click(screen.getByRole('tab', { name: /2\. genes/i }));
-    expect(screen.getByRole('tab', { name: /2\. genes/i })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
 
-    const panel = screen.getByRole('tabpanel');
-    const seqInput = within(panel).getByRole('textbox', { name: /main sequence/i });
-    const subInput = within(panel).getByRole('textbox', { name: /substring to find/i });
+    const seqInput = screen.getByRole('textbox', { name: /main sequence/i });
+    const subInput = screen.getByRole('textbox', { name: /substring to find/i });
 
     await user.clear(seqInput);
     await user.type(seqInput, 'AAAAAA');
     await user.clear(subInput);
     await user.type(subInput, 'AA');
-    await user.click(within(panel).getByRole('button', { name: /^scan genes$/i }));
+    await user.click(screen.getByRole('button', { name: /^scan genes$/i }));
 
-    expect(within(panel).getByRole('button', { name: '@0' })).toBeInTheDocument();
-    expect(within(panel).getByRole('button', { name: '@4' })).toBeInTheDocument();
+    const sheet = screen.getByRole('tabpanel');
+    expect(within(sheet).getByRole('button', { name: '@0' })).toBeInTheDocument();
+    expect(within(sheet).getByRole('button', { name: '@4' })).toBeInTheDocument();
     expect(screen.getByText('Test case 1')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /clear log/i }));
     expect(screen.queryByText('Test case 1')).not.toBeInTheDocument();
   });
 
-  it('toggles the procedural dither backdrop state cleanly', async () => {
+  it('switches dither matrices and toggles the Main.c reference drawer', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const toggle = screen.getByRole('button', { name: /dither on/i });
-    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    const matrixGroup = screen.getByRole('group', { name: /^dither matrix$/i });
+    const bayer8Btn = within(matrixGroup).getByRole('button', { name: '8x8' });
+    await user.click(bayer8Btn);
+    expect(bayer8Btn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Bayer 8x8')).toBeInTheDocument();
 
-    await user.click(toggle);
-    expect(screen.getByRole('button', { name: /dither off/i })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
+    const refButton = screen.getByRole('button', { name: /^main\.c$/i });
+    await user.click(refButton);
+    expect(screen.getByText(/original freshman c rules/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /close main\.c reference/i }));
+    expect(screen.queryByText(/original freshman c rules/i)).not.toBeInTheDocument();
   });
 });

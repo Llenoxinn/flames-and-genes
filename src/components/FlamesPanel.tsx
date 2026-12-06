@@ -1,59 +1,145 @@
-import { useState, type FormEvent } from 'react';
-import {
-  ArrowsLeftRight,
-  Check,
-  Copy,
-  Flame,
-  HeartBreak,
-  Sparkle,
-} from '@phosphor-icons/react';
+import { useRef, useState, type FormEvent } from 'react';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { ArrowsLeftRight, Check, Copy, Flame, HeartBreak } from '@phosphor-icons/react';
 import { FLAMES_PRESETS } from '../data/content';
-import {
-  evaluateFlames,
-  formatFlamesTicket,
-  type FlamesResult,
-} from '../lib/flames';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { formatFlamesTicket, type FlamesResult } from '../lib/flames';
 import { FlamesBreakdown } from './FlamesBreakdown';
 
-interface FlamesPanelProps {
-  readonly onRecordResult: (result: FlamesResult) => void;
+gsap.registerPlugin(useGSAP);
+
+interface FlamesInputDeskProps {
+  readonly firstName: string;
+  readonly secondName: string;
+  readonly error: string | null;
+  readonly onChangeFirst: (value: string) => void;
+  readonly onChangeSecond: (value: string) => void;
+  readonly onSubmit: () => void;
+  readonly onSwap: () => void;
+  readonly onPickPreset: (firstName: string, secondName: string) => void;
 }
 
-export function FlamesPanel({ onRecordResult }: FlamesPanelProps) {
-  const [firstName, setFirstName] = useState('Juan Dela Cruz');
-  const [secondName, setSecondName] = useState('Maria Clara');
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<FlamesResult>(() =>
-    evaluateFlames('Juan Dela Cruz', 'Maria Clara'),
-  );
-  const [copied, setCopied] = useState(false);
-
-  const runEvaluation = (nameA: string, nameB: string) => {
-    const trimmedA = nameA.trim();
-    const trimmedB = nameB.trim();
-    if (!trimmedA || !trimmedB) {
-      setError('Enter both names to compute FLAMES compatibility.');
-      return;
-    }
-    setError(null);
-    const next = evaluateFlames(trimmedA, trimmedB);
-    setResult(next);
-    setCopied(false);
-    onRecordResult(next);
-  };
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+export function FlamesInputDesk({
+  firstName,
+  secondName,
+  error,
+  onChangeFirst,
+  onChangeSecond,
+  onSubmit,
+  onSwap,
+  onPickPreset,
+}: FlamesInputDeskProps) {
+  const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    runEvaluation(firstName, secondName);
+    onSubmit();
   };
 
-  const handleSwap = () => {
-    setFirstName(secondName);
-    setSecondName(firstName);
-    if (firstName.trim() && secondName.trim()) {
-      runEvaluation(secondName, firstName);
-    }
-  };
+  return (
+    <form onSubmit={handleFormSubmit} noValidate className="space-y-4">
+      <div className="space-y-3">
+        <div className="space-y-1.5">
+          <label htmlFor="flames-first-name" className="block font-mono text-xs font-bold text-[#151412]">
+            First name
+          </label>
+          <input
+            id="flames-first-name"
+            name="firstName"
+            type="text"
+            value={firstName}
+            onChange={(e) => onChangeFirst(e.target.value)}
+            placeholder="Juan Dela Cruz"
+            className="min-h-11 w-full rounded-[2px] border-[1.5px] border-[#151412] bg-[#FAF7F0] px-3.5 py-2.5 text-base font-medium text-[#151412] placeholder:text-[#575248]/60"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="flames-second-name" className="block font-mono text-xs font-bold text-[#151412]">
+            Second name
+          </label>
+          <input
+            id="flames-second-name"
+            name="secondName"
+            type="text"
+            value={secondName}
+            onChange={(e) => onChangeSecond(e.target.value)}
+            placeholder="Maria Clara"
+            className="min-h-11 w-full rounded-[2px] border-[1.5px] border-[#151412] bg-[#FAF7F0] px-3.5 py-2.5 text-base font-medium text-[#151412] placeholder:text-[#575248]/60"
+          />
+        </div>
+      </div>
+
+      {error && (
+        <p
+          role="alert"
+          className="rounded-[2px] border-[1.5px] border-[#C6281E] bg-[#F8E4E1] px-3 py-2 text-sm font-semibold text-[#9B1C14]"
+        >
+          {error}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2.5">
+        <button
+          type="submit"
+          className="print-btn inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[2px] bg-[#C6281E] px-5 py-2.5 text-sm font-extrabold text-[#FAF7F0]"
+        >
+          <Flame size={17} weight="fill" aria-hidden="true" />
+          <span>Compute FLAMES</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onSwap}
+          className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-[2px] border-[1.5px] border-[#151412] bg-[#FAF7F0] px-3.5 py-2.5 text-xs font-bold text-[#151412] hover:bg-[#EAE3D2]"
+        >
+          <ArrowsLeftRight size={15} weight="bold" aria-hidden="true" />
+          <span>Swap</span>
+        </button>
+      </div>
+
+      <div className="space-y-1.5 pt-1">
+        <span className="block font-mono text-[11px] font-semibold text-[#575248]">
+          Quick pairs
+        </span>
+        <div className="flex flex-wrap gap-1.5">
+          {FLAMES_PRESETS.map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              title={preset.caption}
+              onClick={() => onPickPreset(preset.firstName, preset.secondName)}
+              className="pressable min-h-9 rounded-[2px] border border-[#151412]/30 bg-[#FAF7F0] px-2.5 py-1 text-xs font-semibold text-[#151412] hover:border-[#C6281E] hover:bg-[#F8E4E1]"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </form>
+  );
+}
+
+interface FlamesVerdictSheetProps {
+  readonly result: FlamesResult;
+  readonly runStamp: number;
+}
+
+export function FlamesVerdictSheet({ result, runStamp }: FlamesVerdictSheetProps) {
+  const [copied, setCopied] = useState(false);
+  const stampRef = useRef<HTMLDivElement | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
+
+  useGSAP(
+    () => {
+      if (reducedMotion || !stampRef.current) return;
+      gsap.fromTo(
+        stampRef.current,
+        { opacity: 0.7, scale: 0.95 },
+        { opacity: 1, scale: 1, duration: 0.24, ease: 'power3.out' },
+      );
+    },
+    { dependencies: [runStamp, reducedMotion] },
+  );
 
   const handleCopyTicket = async () => {
     const ticket = formatFlamesTicket(result);
@@ -69,186 +155,91 @@ export function FlamesPanel({ onRecordResult }: FlamesPanelProps) {
   };
 
   return (
-    <div className="panel-enter space-y-6">
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        className="riso-card-flames rounded-2xl p-6 sm:p-8"
-      >
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="font-mono text-xs font-bold tracking-widest text-[#F5B700] uppercase">
-              Mode 1 -- Slumbook Destiny Press
-            </p>
-            <h3 className="font-display mt-1 text-2xl font-extrabold text-[#F5EFE0] sm:text-3xl">
-              Check Two Names in FLAMES
-            </h3>
+    <section
+      aria-live="polite"
+      className="sheet-enter cattleya-ruled relative overflow-hidden rounded-[2px] border-[1.5px] border-[#151412] shadow-[4px_4px_0_#151412]"
+    >
+      {/* Classic Cattleya notebook red margin line */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-5 w-[1.5px] bg-[#C6281E]/35 sm:left-7"
+      />
+
+      <div className="relative z-10 space-y-6 p-5 pl-9 sm:p-7 sm:pl-12">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#151412]/25 pb-3">
+          <div className="font-mono text-xs font-bold text-[#575248]">
+            Slumbook verdict ticket
           </div>
           <button
             type="button"
-            onClick={handleSwap}
-            className="pressable inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#F5EFE0]/25 bg-[#141621] px-3.5 py-2 text-xs font-semibold text-[#F5EFE0] hover:border-[#F5B700]"
+            onClick={handleCopyTicket}
+            className="pressable inline-flex min-h-9 items-center gap-1.5 rounded-[2px] border border-[#151412] bg-[#F3EEE3] px-2.5 py-1 font-mono text-xs font-bold text-[#151412] hover:bg-[#151412] hover:text-[#FAF7F0]"
           >
-            <ArrowsLeftRight size={16} weight="bold" aria-hidden="true" />
-            <span>Swap Names</span>
-          </button>
-        </div>
-
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="space-y-1.5">
-            <label
-              htmlFor="flames-first-name"
-              className="block font-mono text-xs font-semibold tracking-wider text-[#F5EFE0] uppercase"
-            >
-              First Name
-            </label>
-            <input
-              id="flames-first-name"
-              name="firstName"
-              type="text"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-              placeholder="e.g. Juan Dela Cruz"
-              className="min-h-12 w-full rounded-xl border border-[#F5EFE0]/25 bg-[#10121B] px-4 py-3 text-base text-[#F5EFE0] placeholder:text-[#C2BBA8]/45 focus:border-[#FF4D3D]"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label
-              htmlFor="flames-second-name"
-              className="block font-mono text-xs font-semibold tracking-wider text-[#F5EFE0] uppercase"
-            >
-              Second Name
-            </label>
-            <input
-              id="flames-second-name"
-              name="secondName"
-              type="text"
-              value={secondName}
-              onChange={(e) => setSecondName(e.target.value)}
-              placeholder="e.g. Maria Clara"
-              className="min-h-12 w-full rounded-xl border border-[#F5EFE0]/25 bg-[#10121B] px-4 py-3 text-base text-[#F5EFE0] placeholder:text-[#C2BBA8]/45 focus:border-[#FF4D3D]"
-            />
-          </div>
-        </div>
-
-        {error && (
-          <p
-            role="alert"
-            className="mt-4 rounded-xl border border-[#FF4D3D] bg-[#FF4D3D]/15 px-4 py-2.5 text-sm font-medium text-[#FFB4AC]"
-          >
-            {error}
-          </p>
-        )}
-
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs text-[#C2BBA8]">Presets:</span>
-            {FLAMES_PRESETS.map((preset) => (
-              <button
-                key={preset.label}
-                type="button"
-                title={preset.caption}
-                onClick={() => {
-                  setFirstName(preset.firstName);
-                  setSecondName(preset.secondName);
-                  runEvaluation(preset.firstName, preset.secondName);
-                }}
-                className="pressable min-h-9 rounded-full border border-[#F5EFE0]/20 bg-[#141621] px-3 py-1 text-xs font-medium text-[#F5EFE0] hover:border-[#F5B700] hover:text-[#F5B700]"
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="submit"
-            className="pressable inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-[#0E1017] bg-[#FF4D3D] px-6 py-3 text-sm font-extrabold text-[#0E1017] shadow-[3px_3px_0_#F5EFE0] hover:bg-[#FF6354]"
-          >
-            <Flame size={18} weight="fill" aria-hidden="true" />
-            <span>Compute FLAMES</span>
-          </button>
-        </div>
-      </form>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div
-          aria-live="polite"
-          className="riso-card flex flex-col justify-between rounded-2xl p-6 lg:col-span-5"
-        >
-          <div className="space-y-5">
-            <div className="flex items-center justify-between gap-2 border-b border-[#F5EFE0]/12 pb-3">
-              <span className="font-mono text-xs font-bold tracking-widest text-[#F5B700] uppercase">
-                Main.c Verdict Ticket
-              </span>
-              <button
-                type="button"
-                onClick={handleCopyTicket}
-                className="pressable inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#F5EFE0]/20 bg-[#12141E] px-2.5 py-1 font-mono text-xs font-semibold text-[#F5EFE0] hover:border-[#F5B700]"
-              >
-                {copied ? (
-                  <>
-                    <Check size={14} weight="bold" aria-hidden="true" />
-                    <span>Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy size={14} weight="bold" aria-hidden="true" />
-                    <span>Copy Ticket</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            {result.isZeroMatch ? (
-              <div className="dither-checker rounded-xl border-2 border-[#FF4D3D]/60 bg-[#231419] p-5">
-                <div className="flex items-center gap-2 text-[#FF7B6E]">
-                  <HeartBreak size={22} weight="fill" aria-hidden="true" />
-                  <span className="font-display text-xl font-black uppercase">
-                    Zero Shared Letters
-                  </span>
-                </div>
-                <p className="mt-2 font-mono text-xs text-[#C2BBA8]">
-                  Walang tugma -- total_crushed == 0
-                </p>
-              </div>
+            {copied ? (
+              <>
+                <Check size={14} weight="bold" aria-hidden="true" />
+                <span>Copied</span>
+              </>
             ) : (
-              <div className="dither-banig rounded-xl border-2 border-[#F5B700] bg-[#FF4D3D]/18 p-5">
-                <div className="flex items-center gap-2 text-[#F5B700]">
-                  <Sparkle size={20} weight="fill" aria-hidden="true" />
-                  <span className="font-mono text-xs font-bold tracking-wider uppercase">
-                    Combined Fate (Bucket {result.combinedVerdict?.index})
-                  </span>
-                </div>
-                <p className="font-display mt-2 text-3xl font-black tracking-tight text-[#F5EFE0] sm:text-4xl">
+              <>
+                <Copy size={14} weight="bold" aria-hidden="true" />
+                <span>Copy ticket</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        <div ref={stampRef}>
+          {result.isZeroMatch ? (
+            <div className="dither-hatch rounded-[2px] border-2 border-[#C6281E] bg-[#F8E4E1] p-4 sm:p-5">
+              <div className="flex items-center gap-2 text-[#C6281E]">
+                <HeartBreak size={22} weight="fill" aria-hidden="true" />
+                <span className="font-display text-2xl font-black tracking-tight sm:text-3xl">
+                  Zero shared letters
+                </span>
+              </div>
+              <p className="mt-1 font-mono text-xs font-semibold text-[#575248]">
+                total_crushed == 0 (walang tugma)
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2px] border-2 border-[#C6281E] bg-[#F8E4E1]/90 p-4 sm:p-5">
+              <div>
+                <p className="font-mono text-xs font-bold text-[#C6281E]">
+                  Combined fate (bucket {result.combinedVerdict?.index})
+                </p>
+                <p className="font-display mt-1 text-3xl font-black tracking-tight text-[#151412] sm:text-4xl">
                   {result.combinedVerdict?.label}
                 </p>
-                <p className="mt-1.5 text-sm text-[#F5EFE0]/85">
+                <p className="mt-1 text-sm text-[#575248]">
                   {result.combinedVerdict?.tagalogNote}
                 </p>
               </div>
-            )}
-
-            <ol className="space-y-2.5">
-              {result.lines.map((line, index) => (
-                <li
-                  key={`${index}-${line}`}
-                  className="rounded-xl border border-[#F5EFE0]/14 bg-[#11131C] px-4 py-3 text-sm leading-relaxed text-[#F5EFE0]"
-                >
-                  <span className="mr-2 font-mono text-xs font-bold text-[#F5B700]">
-                    0{index + 1}.
-                  </span>
-                  {line}
-                </li>
-              ))}
-            </ol>
-          </div>
+              <div className="flex h-16 w-16 items-center justify-center rounded-[2px] border-2 border-[#C6281E] bg-[#FAF7F0] font-display text-4xl font-black text-[#C6281E]">
+                {result.combinedVerdict?.letter}
+              </div>
+            </div>
+          )}
         </div>
 
-        <div className="lg:col-span-7">
+        <ol className="space-y-2">
+          {result.lines.map((line, index) => (
+            <li
+              key={`${index}-${line}`}
+              className="flex items-baseline gap-2.5 border-b border-[#151412]/15 pb-2 text-sm font-medium text-[#151412] last:border-b-0 sm:text-base"
+            >
+              <span className="tabular-nums font-mono text-xs font-bold text-[#C6281E]">
+                0{index + 1}.
+              </span>
+              <span>{line}</span>
+            </li>
+          ))}
+        </ol>
+
+        <div className="ticket-perf pt-1">
           <FlamesBreakdown result={result} />
         </div>
       </div>
-    </div>
+    </section>
   );
 }
